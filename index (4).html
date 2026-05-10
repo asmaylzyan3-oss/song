@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Night We Stopped Pretending</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #09101a 0%, #1a2a40 100%);
+            color: #fff;
+            font-family: 'Playfair Display', serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* تأثير النجوم في الخلفية */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px #fff, 0 0 20px #f4d03f; }
+        }
+
+        /* الشاشة الافتتاحية */
+        #intro-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #09101a;
+            z-index: 100;
+            transition: opacity 1.5s ease;
+        }
+
+        .envelope-btn {
+            background: transparent;
+            border: 2px solid #f4d03f;
+            color: #f4d03f;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-family: 'Amiri', serif;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 15px rgba(244, 208, 63, 0.2);
+            letter-spacing: 2px;
+        }
+
+        .envelope-btn:hover {
+            background: #f4d03f;
+            color: #09101a;
+            box-shadow: 0 0 25px rgba(244, 208, 63, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* الرسالة الأساسية (اسم الأغنية) */
+        #main-content {
+            display: none;
+            opacity: 0;
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            padding: 50px 20px;
+            z-index: 10;
+        }
+
+        .song-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-style: italic;
+            color: #f4d03f;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 2s ease;
+            text-shadow: 0 0 15px rgba(244, 208, 63, 0.4);
+            direction: ltr;
+        }
+
+        .lyrics-container {
+            direction: ltr;
+            text-align: center;
+        }
+
+        .verse {
+            margin-bottom: 30px;
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #e0e0e0;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 1.5s ease;
+        }
+
+        .verse.chorus {
+            color: #f4d03f;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .verse.bridge {
+            font-style: italic;
+            color: #ff9a9e;
+        }
+
+        /* مشغل الموسيقى */
+        .audio-player {
+            margin: 40px auto;
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            opacity: 0;
+            transition: opacity 2s ease;
+            direction: ltr;
+        }
+
+        .play-btn {
+            background: #f4d03f;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            color: #09101a;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .play-btn:hover { transform: scale(1.1); }
+
+        .progress-bar {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress {
+            position: absolute;
+            top: 0; left: 0;
+            height: 100%;
+            width: 0%;
+            background: #f4d03f;
+            transition: width 0.1s linear;
+        }
+
+        .show {
+            opacity: 1 !important;
+            transform: translateY(0) !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- صناعة النجوم بالخلفية -->
+    <div id="stars-container"></div>
+
+    <!-- الشاشة الأولى -->
+    <div id="intro-screen">
+        <button class="envelope-btn" onclick="openLetter()">رسالة لكِ 🤍</button>
+    </div>
+
+    <!-- المحتوى الرئيسي والأغنية -->
+    <div id="main-content">
+        
+        <!-- اسم الأغنية الجديد -->
+        <div class="song-title" id="secret-msg">
+            "The Night We Stopped Pretending"
+        </div>
+
+        <!-- مشغل الصوت (تأكد من أن ملف الصوت بجانب هذا الملف باسم song.mp3) -->
+        <audio id="myAudio" src="song.mp3"></audio>
+        
+        <div class="audio-player" id="player-ui">
+            <button class="play-btn" onclick="togglePlay()" id="playBtn">▶</button>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+        </div>
+
+        <div class="lyrics-container">
+            <div class="verse">
+                Talking through the night until the morning light<br>
+                You hide behind your jokes, ready for a fight<br>
+                You type out a "Skip" when your heart gets too loud<br>
+                Hiding your feelings behind a dark cloud<br>
+                You call me a "Player" to build up a wall<br>
+                But I’m standing right here, ready to fall.
+            </div>
+
+            <div class="verse bridge">
+                Remember that "friend" who was scared to confess?<br>
+                Yeah, that was me, in a beautiful mess<br>
+                I made up a story to see what you'd say<br>
+                But the truth is, Alaa, you blow me away.
+            </div>
+
+            <div class="verse chorus">
+                So no more overthinking, let’s silence the night<br>
+                You’re not just a friend, you’re my guiding light<br>
+                I don’t want to be "Bro", I don’t want to pretend<br>
+                I want to be yours, right to the end<br>
+                Through the exams and the stress and the rain<br>
+                You are the cure to every pain<br>
+                So drop the "Skip", let the "Player" retire<br>
+                You are the one that I deeply admire.
+            </div>
+
+            <div class="verse">
+                We joke 'bout the future, we laugh at the past<br>
+                But this feeling inside me is built to outlast<br>
+                You act like you’re tough, like you just do not care<br>
+                But I see the real you, and it’s beautifully rare<br>
+                I don't need a movie, I don't need a screen<br>
+                You're the best story that I've ever seen.
+            </div>
+
+            <div class="verse bridge">
+                My ultimate dream is so simple and true<br>
+                Just standing right there, looking at you<br>
+                You roll your eyes, with that smile you can't hide<br>
+                Saying, "You're an idiot," but staying by my side<br>
+                Yeah, call me an idiot, I'll take it with pride<br>
+                As long as I’m walking this life by your side.
+            </div>
+
+            <div class="verse chorus">
+                So no more overthinking, let’s silence the night<br>
+                You’re not just a friend, you’re my guiding light<br>
+                I don’t want to be "Bro", I don’t want to pretend<br>
+                I want to be yours, right to the end<br>
+                So drop the "Skip", let the "Player" retire<br>
+                You are the one that I deeply admire.
+            </div>
+
+            <div class="verse">
+                No more overthinking...<br>
+                No more "Skip"...<br>
+                Just you and me...<br>
+                Just you and me.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // توليد النجوم في الخلفية
+        function createStars() {
+            const container = document.getElementById('stars-container');
+            for (let i = 0; i < 100; i++) {
+                let star = document.createElement('div');
+                star.className = 'star';
+                star.style.width = Math.random() * 3 + 'px';
+                star.style.height = star.style.width;
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                container.appendChild(star);
+            }
+        }
+        createStars();
+
+        // دالة فتح الرسالة
+        function openLetter() {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-content');
+            const audio = document.getElementById('myAudio');
+            
+            intro.style.opacity = '0';
+            setTimeout(() => {
+                intro.style.display = 'none';
+                main.style.display = 'block';
+                
+                // تشغيل الأغنية تلقائياً
+                audio.play().catch(e => console.log("Waiting for user to click play."));
+                if(!audio.paused) document.getElementById('playBtn').innerHTML = '⏸';
+
+                setTimeout(() => main.style.opacity = '1', 100);
+                
+                // إظهار اسم الأغنية
+                setTimeout(() => document.getElementById('secret-msg').classList.add('show'), 1000);
+                
+                // إظهار المشغل
+                setTimeout(() => document.getElementById('player-ui').classList.add('show'), 2500);
+
+                // إظهار الأبيات بشكل متتالي
+                const verses = document.querySelectorAll('.verse');
+                let delay = 4000;
+                verses.forEach((verse) => {
+                    setTimeout(() => verse.classList.add('show'), delay);
+                    delay += 3000; // كل 3 ثواني يظهر مقطع جديد
+                });
+
+            }, 1500);
+        }
+
+        // تشغيل وإيقاف الموسيقى وتحريك الشريط
+        const audio = document.getElementById('myAudio');
+        const playBtn = document.getElementById('playBtn');
+        const progress = document.getElementById('progress');
+
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play();
+                playBtn.innerHTML = '⏸';
+            } else {
+                audio.pause();
+                playBtn.innerHTML = '▶';
+            }
+        }
+
+        audio.addEventListener('timeupdate', () => {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            progress.style.width = percent + '%';
+        });
+
+        // إذا انتهت الأغنية يعود الزر لعلامة التشغيل
+        audio.addEventListener('ended', () => {
+            playBtn.innerHTML = '▶';
+            progress.style.width = '0%';
+        });
+    </script>
+</body>
+</html>
